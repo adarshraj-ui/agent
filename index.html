@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wire — News Bot Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #15171B;
+    --panel: #1D2025;
+    --panel-line: #2B2F36;
+    --ink: #E9E6DE;
+    --ink-dim: #8D929B;
+    --amber: #D9A441;
+    --green: #6BAE85;
+    --red: #C1665D;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Source Serif 4', Georgia, serif;
+    line-height: 1.5;
+  }
+
+  .mono { font-family: 'IBM Plex Mono', ui-monospace, monospace; }
+
+  header.masthead {
+    border-bottom: 3px double var(--panel-line);
+    padding: 2.5rem 1.5rem 1.5rem;
+    max-width: 860px;
+    margin: 0 auto;
+  }
+
+  .masthead-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.03em;
+    color: var(--ink-dim);
+    margin-bottom: 0.6rem;
+  }
+
+  h1.title {
+    font-size: clamp(2.2rem, 6vw, 3.4rem);
+    font-weight: 700;
+    margin: 0;
+    letter-spacing: -0.01em;
+  }
+
+  .subtitle {
+    color: var(--ink-dim);
+    font-size: 1rem;
+    margin-top: 0.4rem;
+    font-style: italic;
+  }
+
+  main {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem 4rem;
+  }
+
+  .status-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 1px;
+    background: var(--panel-line);
+    border: 1px solid var(--panel-line);
+    margin-bottom: 2.5rem;
+  }
+
+  .status-cell {
+    background: var(--panel);
+    padding: 1rem 1.1rem;
+  }
+
+  .status-cell .num {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 1.8rem;
+    font-weight: 600;
+    color: var(--amber);
+    display: block;
+  }
+
+  .status-cell .label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.68rem;
+    color: var(--ink-dim);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .status-cell.paused .num { color: var(--red); }
+  .status-cell.live .num { color: var(--green); }
+
+  section.controls {
+    border: 1px solid var(--panel-line);
+    padding: 1.3rem 1.5rem;
+    margin-bottom: 2.5rem;
+    background: var(--panel);
+  }
+
+  section.controls h2 {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--ink-dim);
+    margin: 0 0 0.9rem;
+    font-weight: 500;
+  }
+
+  .controls-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.6rem;
+  }
+
+  .controls-grid div { font-size: 0.92rem; }
+  .controls-grid .k { color: var(--ink-dim); font-family: 'IBM Plex Mono', monospace; font-size: 0.72rem; display: block; margin-bottom: 0.2rem; }
+
+  a.edit-link {
+    color: var(--amber);
+    text-decoration: none;
+    border-bottom: 1px solid rgba(217,164,65,0.4);
+  }
+  a.edit-link:hover { border-bottom-color: var(--amber); }
+
+  h2.feed-heading {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--ink-dim);
+    border-top: 1px solid var(--panel-line);
+    padding-top: 0.6rem;
+    margin-bottom: 1.2rem;
+  }
+
+  .entry {
+    padding: 1.1rem 0;
+    border-bottom: 1px solid var(--panel-line);
+    display: grid;
+    grid-template-columns: 92px 1fr;
+    gap: 1rem;
+  }
+
+  .entry:last-child { border-bottom: none; }
+
+  .entry .badge {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding: 0.15rem 0.4rem;
+    border: 1px solid currentColor;
+    align-self: start;
+    text-align: center;
+  }
+
+  .badge.success { color: var(--green); }
+  .badge.skipped { color: var(--ink-dim); }
+  .badge.failed { color: var(--red); }
+
+  .entry .body p { margin: 0 0 0.35rem; }
+
+  .entry .meta {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--ink-dim);
+  }
+
+  .entry .meta a { color: var(--ink-dim); }
+
+  .empty-state, .error-state {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.85rem;
+    color: var(--ink-dim);
+    padding: 2rem 0;
+  }
+
+  footer {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 0 1.5rem 3rem;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.68rem;
+    color: var(--ink-dim);
+  }
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="masthead-top">
+    <span id="today-date">—</span>
+    <span id="last-run">last run: —</span>
+  </div>
+  <h1 class="title">The Wire</h1>
+  <p class="subtitle">Automated tech &amp; geopolitical news, posted plain, on schedule.</p>
+</header>
+
+<main>
+  <div class="status-row" id="status-row">
+    <!-- filled by JS -->
+  </div>
+
+  <section class="controls">
+    <h2>Controls</h2>
+    <div class="controls-grid">
+      <div>
+        <span class="k">State</span>
+        <span id="ctl-state">—</span>
+      </div>
+      <div>
+        <span class="k">Topics enabled</span>
+        <span id="ctl-topics">—</span>
+      </div>
+      <div>
+        <span class="k">Posts per run</span>
+        <span id="ctl-ppr">—</span>
+      </div>
+      <div>
+        <span class="k">Edit settings</span>
+        <a class="edit-link" href="../config.json" id="ctl-edit-link">config.json →</a>
+      </div>
+    </div>
+  </section>
+
+  <h2 class="feed-heading">Recent posts</h2>
+  <div id="feed"><div class="empty-state">Loading feed…</div></div>
+</main>
+
+<footer>
+  Reads <span class="mono">log.json</span> and <span class="mono">config.json</span> from the repo root. To pause posting or change topics, edit <span class="mono">config.json</span> directly on GitHub (link above) or in a pull request — the next scheduled run picks up the change automatically.
+</footer>
+
+<script>
+async function loadJSON(path) {
+  const res = await fetch(path, { cache: "no-store" });
+  if (!res.ok) throw new Error(`Failed to load ${path}: ${res.status}`);
+  return res.json();
+}
+
+function fmtDate(iso) {
+  if (!iso) return "—";
+  const d = new Date(iso);
+  return d.toLocaleString(undefined, {
+    month: "short", day: "numeric", hour: "2-digit", minute: "2-digit"
+  });
+}
+
+function renderStatus(log) {
+  const runs = log.runs || [];
+  const lastRun = runs[runs.length - 1];
+  const totals = runs.reduce((acc, r) => {
+    acc.posted += r.posted || 0;
+    acc.skipped += r.skipped || 0;
+    acc.failed += r.failed || 0;
+    return acc;
+  }, { posted: 0, skipped: 0, failed: 0 });
+
+  const cells = [
+    { label: "Posted (all-time)", value: totals.posted, cls: "" },
+    { label: "Skipped", value: totals.skipped, cls: "" },
+    { label: "Failed", value: totals.failed, cls: "" },
+    { label: "Total runs", value: runs.length, cls: "" },
+  ];
+
+  const row = document.getElementById("status-row");
+  row.innerHTML = cells.map(c => `
+    <div class="status-cell ${c.cls}">
+      <span class="num">${c.value}</span>
+      <span class="label">${c.label}</span>
+    </div>
+  `).join("");
+
+  document.getElementById("last-run").textContent =
+    lastRun ? `last run: ${fmtDate(lastRun.timestamp)}` : "last run: —";
+}
+
+function renderControls(config) {
+  const paused = !!config.paused;
+  const stateEl = document.getElementById("ctl-state");
+  stateEl.textContent = paused ? "Paused" : "Live";
+  stateEl.style.color = paused ? "var(--red)" : "var(--green)";
+
+  const topics = Object.entries(config.topics || {})
+    .filter(([, t]) => t.enabled)
+    .map(([name]) => name);
+  document.getElementById("ctl-topics").textContent = topics.length ? topics.join(", ") : "none";
+
+  document.getElementById("ctl-ppr").textContent = config.posts_per_run ?? "—";
+}
+
+function renderFeed(log) {
+  const posts = (log.posts || []).slice().reverse();
+  const feed = document.getElementById("feed");
+
+  if (!posts.length) {
+    feed.innerHTML = `<div class="empty-state">No posts logged yet. Once the bot runs, entries will appear here.</div>`;
+    return;
+  }
+
+  feed.innerHTML = posts.map(p => {
+    const status = p.status || "unknown";
+    const badgeClass = status === "success" ? "success" : status === "skipped" ? "skipped" : "failed";
+    const text = p.formatted_text || p.title || "(no title)";
+    const link = p.url ? `<a href="${p.url}" target="_blank" rel="noopener">source</a>` : "";
+    return `
+      <div class="entry">
+        <span class="badge ${badgeClass}">${status}</span>
+        <div class="body">
+          <p>${escapeHtml(text)}</p>
+          <div class="meta">${fmtDate(p.timestamp)} · ${escapeHtml(p.topic || "")} ${link ? "· " + link : ""}</div>
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+function escapeHtml(str) {
+  const div = document.createElement("div");
+  div.textContent = str;
+  return div.innerHTML;
+}
+
+async function init() {
+  document.getElementById("today-date").textContent =
+    new Date().toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric", year: "numeric" });
+
+  try {
+    const [log, config] = await Promise.all([
+      loadJSON("../log.json"),
+      loadJSON("../config.json"),
+    ]);
+    renderStatus(log);
+    renderControls(config);
+    renderFeed(log);
+  } catch (err) {
+    document.getElementById("feed").innerHTML =
+      `<div class="error-state">Could not load data: ${escapeHtml(err.message)}</div>`;
+  }
+}
+
+init();
+</script>
+
+</body>
+</html>

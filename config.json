@@ -1,0 +1,25 @@
+{
+  "paused": false,
+  "topics": {
+    "tech": {
+      "enabled": true,
+      "keywords": ["technology", "AI", "software", "startup", "cybersecurity"]
+    },
+    "geopolitical": {
+      "enabled": true,
+      "keywords": ["geopolitics", "diplomacy", "conflict", "sanctions", "elections"]
+    }
+  },
+  "posts_per_run": 2,
+  "platforms": {
+    "telegram": {
+      "enabled": true,
+      "max_length": 500
+    },
+    "twitter": {
+      "enabled": false,
+      "max_length": 260
+    }
+  },
+  "language": "en"
+}
