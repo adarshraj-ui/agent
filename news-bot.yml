@@ -1,4 +1,4 @@
-name: News Bot
+.github/workflows/news-bot.yml
 
 on:
   schedule:
